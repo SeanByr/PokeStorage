@@ -88,3 +88,6 @@ jobs:
 
       - name: Run backend tests
         run: python -m pytest -v
+
+      - name: Build backend Docker image
+        run: docker build -t pokestorage-backend
