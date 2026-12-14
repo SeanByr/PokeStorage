@@ -11,5 +11,38 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
+    # Check that PostgreSQL is ready to accept connections
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # FastAPI backend
+  backend:
+    build: ./backend
+    container_name: pokestorage_backend
+
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+
+      # Use the database service name within the Docker network
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+
+    ports:
+      - "127.0.0.1:8000:8000"
+
+    # waiting for PostgreSQL to be ready before starting the backend
+    depends_on:
+      db:
+        condition: service_healthy
+
+    #database migration starting FastAPI
+    command: >
+      sh -c "alembic upgrade head &&
+             exec uvicorn app.main:app --host 0.0.0.0 --port 8000"
 volumes:
   postgres_data:
