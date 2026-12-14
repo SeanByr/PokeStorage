@@ -90,4 +90,4 @@ jobs:
         run: python -m pytest -v
 
       - name: Build backend Docker image
-        run: docker build -t pokestorage-backend
+        run: docker build -t pokestorage-backend .
