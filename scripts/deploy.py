@@ -1,4 +1,6 @@
 import os
+import shlex
+from pathlib import Path
 
 import boto3
 
@@ -40,14 +42,25 @@ def run_command(commands):
     print(result["StandardOutputContent"])
 
 
-# Verify that the server is ready for deployment
-run_command(
-    [
-        "set -e",
-        "echo 'Connected to EC2 successfully'",
-        "docker --version",
-        "systemctl is-active docker",
-        "systemctl is-active nginx",
-        "curl -fsS http://localhost",
-    ]
-)
+# Retrieve the repository and commit from GitHub Actions
+repository = os.environ["GITHUB_REPOSITORY"]
+commit = os.environ["GITHUB_SHA"]
+
+
+def deploy_frontend():
+    # Read the frontend deployment script
+    script = Path("scripts/deploy-frontend.sh").read_text()
+
+    # Execute the script on EC2
+    run_command(
+        [
+            f"bash -s -- {shlex.quote(repository)} "
+            f"{shlex.quote(commit)} <<'DEPLOY_SCRIPT'\n"
+            f"{script}\n"
+            "DEPLOY_SCRIPT"
+        ]
+    )
+
+
+if __name__ == "__main__":
+    deploy_frontend()

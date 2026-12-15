@@ -43,6 +43,6 @@ jobs:
           aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
           aws-region: us-east-1
 
-      # Verify remote communication with EC2
-      - name: Test EC2 connection
+      # Deploy the application to EC2 through Systems Manager
+      - name: Deploy application
         run: python scripts/deploy.py
