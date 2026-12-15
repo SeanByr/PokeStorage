@@ -18,8 +18,10 @@ jobs:
 
     if: github.ref == 'refs/heads/main'
 
+    # EC2 instance and RDS endpoint
     env:
       EC2_INSTANCE_ID: ${{ vars.EC2_INSTANCE_ID }}
+      DB_HOST: ${{ vars.DB_HOST }}
 
     steps:
       - name: Checkout repository
