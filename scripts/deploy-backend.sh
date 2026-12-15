@@ -43,8 +43,8 @@ PYTHON
 # Configure the database connection
 export POSTGRES_HOST="$DB_HOST"
 export POSTGRES_PORT=5432
-export POSTGRES_DB=pokemon_db
-export POSTGRES_USER=pokemon_admin
+export POSTGRES_DB=pokestorage_db
+export POSTGRES_USER=pokestorage_admin
 export POSTGRES_PASSWORD
 export PGSSLMODE=require
 
