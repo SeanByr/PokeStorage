@@ -1,0 +1,48 @@
+name: Terraform Infrastructure
+
+# Allow manual execution through GitHub Actions
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  terraform:
+    name: Terraform
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      # Install Terraform on the GitHub runner
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "1.14.0"
+
+      # Authenticate using AWS Academy credentials
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6.3.2
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
+          aws-region: us-east-1
+
+      # Download the required Terraform providers
+      - name: Terraform Init
+        run: terraform init -input=false
+
+      # Check Terraform file formatting
+      - name: Terraform Format
+        run: terraform fmt -check
+
+      # Validate the infrastructure configuration
+      - name: Terraform Validate
+        run: terraform validate
+
+      # Preview infrastructure changes
+      - name: Terraform Plan
+        run: terraform plan -input=false
