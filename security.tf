@@ -55,3 +55,13 @@ resource "aws_vpc_security_group_ingress_rule" "database_postgres" {
   to_port     = 5432
   ip_protocol = "tcp"
 }
+
+# Allow incoming HTTP requests to Nginx
+resource "aws_vpc_security_group_ingress_rule" "backend_http" {
+  security_group_id = aws_security_group.backend.id
+
+  cidr_ipv4   = "0.0.0.0/0"
+  from_port   = 80
+  to_port     = 80
+  ip_protocol = "tcp"
+}

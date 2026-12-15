@@ -33,6 +33,15 @@ resource "aws_instance" "backend" {
   # Use the existing AWS Academy instance profile
   iam_instance_profile = "LabInstanceProfile"
 
+  # Install Docker and configure Nginx during startup
+  user_data                   = file("${path.module}/scripts/setup-ec2.sh")
+  user_data_replace_on_change = true
+
+  # Wait for outbound access before installing packages
+  depends_on = [
+    aws_vpc_security_group_egress_rule.backend_outbound
+  ]
+
   # Configure the instance's primary storage
   root_block_device {
     volume_size           = 8
