@@ -31,13 +31,9 @@ jobs:
           aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
           aws-region: us-east-1
 
-      # Initialise Terraform using our remote S3 state bucket
+      # Download the required Terraform providers
       - name: Terraform Init
-        env:
-          TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
-        run: |
-          terraform init -input=false \
-            -backend-config="bucket=$TF_STATE_BUCKET"
+        run: terraform init -input=false
 
       # Check Terraform file formatting
       - name: Terraform Format
