@@ -86,4 +86,9 @@ if __name__ == "__main__":
         commit,
     )
 
+    # Verify the application after deployment
+    print("Running smoke tests...")
+
+    deploy_script("scripts/smoke-test.sh")
+
     print("Application deployed successfully")
