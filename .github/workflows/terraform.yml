@@ -12,6 +12,12 @@ on:
         options:
           - plan
           - apply
+          - destroy
+
+      confirmation:
+        description: "Type DESTROY to confirm infrastructure removal"
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -65,6 +71,7 @@ jobs:
 
       # Generate and save the deployment plan
       - name: Terraform Plan
+        if: inputs.action != 'destroy'
         run: terraform plan -input=false -out=tfplan
 
       # Provision infrastructure when apply is selected
@@ -76,3 +83,15 @@ jobs:
       - name: Terraform Outputs
         if: inputs.action == 'apply'
         run: terraform output
+
+      # Require explicit confirmation before destroying resources
+      - name: Confirm destruction
+        if: inputs.action == 'destroy' && inputs.confirmation != 'DESTROY'
+        run: |
+          echo "Infrastructure destruction was not confirmed."
+          exit 1
+
+      # Remove infrastructure managed by Terraform
+      - name: Terraform Destroy
+        if: inputs.action == 'destroy' && inputs.confirmation == 'DESTROY'
+        run: terraform destroy -auto-approve -input=false
