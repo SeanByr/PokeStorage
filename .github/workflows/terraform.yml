@@ -12,6 +12,10 @@ jobs:
     name: Terraform
     runs-on: ubuntu-latest
 
+    # Supply database credentials to Terraform
+    env:
+      TF_VAR_db_password: ${{ secrets.DB_PASSWORD }}
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
