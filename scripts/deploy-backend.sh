@@ -75,8 +75,8 @@ docker run -d \
   "${DB_ENV[@]}" \
   pokestorage-backend
 
-# Wait for FastAPI to become available
-curl -fsS --retry 10 --retry-delay 2 --retry-connrefused \
+# Wait for FastAPI to finish starting
+curl -fsS --retry 15 --retry-delay 2 --retry-all-errors \
   http://127.0.0.1:8000/api/health
 
 echo "Backend deployed successfully"
