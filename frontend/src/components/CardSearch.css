@@ -178,3 +178,38 @@
 .add-card-form button[type="button"]:hover {
   background-color: #475569;
 }
+
+/* Collection action buttons */
+.card-actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.card-actions .edit-button {
+  margin-top: 0;
+}
+
+.delete-button {
+  padding: 8px 16px;
+  background-color: #dc2626;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.delete-button:hover {
+  background-color: #b91c1c;
+}
+
+.delete-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.collection .error-message {
+  color: #dc2626;
+  font-weight: 500;
+}
