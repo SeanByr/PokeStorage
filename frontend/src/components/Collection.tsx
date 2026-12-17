@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { getCollection } from "../api/collection";
-import type { CollectionCard } from "../api/collection";
+import type { CollectionCard, CollectionItem } from "../api/collection";
+import EditCardForm from "./EditCardForm";
 
 function Collection() {
   const [cards, setCards] = useState<CollectionCard[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [editingId, setEditingId] = useState<number | null>(null);
 
   // Retrieve the collection when the component loads
   useEffect(() => {
@@ -37,6 +39,17 @@ function Collection() {
     };
   }, []);
 
+  // Update the displayed collection after a successful edit
+  function handleCardUpdated(updatedCard: CollectionItem) {
+    setCards((currentCards) =>
+      currentCards.map((card) =>
+        card.id === updatedCard.id ? { ...card, ...updatedCard } : card,
+      ),
+    );
+
+    setEditingId(null);
+  }
+
   if (loading) {
     return <p>Loading collection...</p>;
   }
@@ -63,11 +76,32 @@ function Collection() {
             <h3>{card.name}</h3>
             <p>{card.set_name}</p>
             <p>Card Number: {card.card_number}</p>
-            <p>Quantity: {card.quantity}</p>
 
-            <p>
-              {card.psa_grade === null ? "Not Graded" : `PSA ${card.psa_grade}`}
-            </p>
+            {editingId === card.id ? (
+              <EditCardForm
+                card={card}
+                onSaved={handleCardUpdated}
+                onCancel={() => setEditingId(null)}
+              />
+            ) : (
+              <>
+                <p>Quantity: {card.quantity}</p>
+
+                <p>
+                  {card.psa_grade === null
+                    ? "Not Graded"
+                    : `PSA ${card.psa_grade}`}
+                </p>
+
+                <button
+                  className="edit-button"
+                  disabled={editingId !== null}
+                  onClick={() => setEditingId(card.id)}
+                >
+                  Edit
+                </button>
+              </>
+            )}
           </article>
         ))}
       </div>

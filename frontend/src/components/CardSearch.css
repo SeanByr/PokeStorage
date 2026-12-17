@@ -149,3 +149,32 @@
   color: #dc2626;
   font-weight: 500;
 }
+
+/* Edit an existing collection entry */
+.edit-button {
+  margin-top: 12px;
+  padding: 8px 20px;
+  background-color: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.edit-button:hover {
+  background-color: #1d4ed8;
+}
+
+.edit-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Cancel editing */
+.add-card-form button[type="button"] {
+  background-color: #64748b;
+}
+
+.add-card-form button[type="button"]:hover {
+  background-color: #475569;
+}
