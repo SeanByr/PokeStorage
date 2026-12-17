@@ -2,7 +2,7 @@ import os
 
 from datetime import datetime, timedelta, timezone
 
-from fastapi import Depends, APIRouter, HTTPException, Response, status
+from fastapi import Depends, APIRouter, HTTPException, Response, status, Cookie
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -16,7 +16,7 @@ from app.security import (
     hash_session_token,
     DUMMY_HASH,
 )
-
+from app.dependencies import get_current_user
 
 router = APIRouter(prefix="/api/auth", tags=["Authentication"])
 
@@ -84,3 +84,27 @@ def login(credentials: UserLogin, response: Response, db: Session = Depends(get_
     )
 
     return user
+
+
+# Return the currently authenticated user
+@router.get("/me", response_model=UserResponse)
+def get_profile(current_user: User = Depends(get_current_user)):
+    return current_user
+
+
+# Remove the session from the database and browser
+@router.post("/logout", status_code=204)
+def logout(
+    session_token: str | None = Cookie(default=None), db: Session = Depends(get_db)
+):
+    if session_token:
+        session = db.get(UserSession, hash_session_token(session_token))
+
+        if session:
+            db.delete(session)
+            db.commit()
+
+    response = Response(status_code=204)
+    response.delete_cookie("session_token")
+
+    return response

@@ -120,3 +120,58 @@ def test_login_creates_session(client, db, registered_user):
     session = db.query(UserSession).filter_by(user_id=response.json()["id"]).one()
 
     assert session.token_hash != response.cookies["session_token"]
+
+
+def test_get_current_user(client, registered_user):
+    client.post("/api/auth/login", json=registered_user)
+
+    response = client.get("/api/auth/me")
+
+    assert response.status_code == 200
+    assert response.json()["email"] == registered_user["email"]
+
+
+def test_unauthenticated_user(client):
+    response = client.get("/api/auth/me")
+
+    assert response.status_code == 401
+
+
+def test_logout(client, registered_user):
+    client.post("/api/auth/login", json=registered_user)
+
+    response = client.post("/api/auth/logout")
+
+    assert response.status_code == 204
+    assert "session_token" not in client.cookies
+
+
+def test_logged_out_session_is_invalid(client, registered_user):
+    client.post("/api/auth/login", json=registered_user)
+
+    token = client.cookies["session_token"]
+
+    client.post("/api/auth/logout")
+
+    # Attempt to reuse the previous session
+    client.cookies.set("session_token", token)
+
+    response = client.get("/api/auth/me")
+
+    assert response.status_code == 401
+
+
+def test_expired_session(client, db, registered_user):
+    from datetime import datetime, timedelta, timezone
+
+    response = client.post("/api/auth/login", json=registered_user)
+
+    session = db.query(UserSession).filter_by(user_id=response.json()["id"]).one()
+
+    session.expires_at = datetime.now(timezone.utc) - timedelta(hours=1)
+
+    db.commit()
+
+    response = client.get("/api/auth/me")
+
+    assert response.status_code == 401
