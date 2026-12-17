@@ -1,34 +1,83 @@
 import { useEffect, useState } from "react";
 
+import AuthForm from "./components/AuthForm";
+import { getCurrentUser, logout } from "./api/auth";
+import type { User } from "./api/auth";
+
+import "./App.css";
+
 function App() {
-  const [status, setStatus] = useState("Connecting...");
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
+  // Restore an existing session when the application loads
   useEffect(() => {
-    fetch("/api/health")
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error("Backend unavailable");
-        }
-
-        return response.json();
-      })
-      .then((data) => {
-        if (data.status === "ok") {
-          setStatus("Backend connected");
-        } else {
-          setStatus("Backend unavailable");
-        }
-      })
-      .catch(() => {
-        setStatus("Backend unavailable");
-      });
+    getCurrentUser()
+      .then(setUser)
+      .catch(() => setError("Unable to connect to the server"))
+      .finally(() => setLoading(false));
   }, []);
 
+  async function handleLogout() {
+    try {
+      await logout();
+      setUser(null);
+      setError("");
+    } catch {
+      setError("Unable to log out");
+    }
+  }
+
+  if (loading) {
+    return <p className="loading">Loading...</p>;
+  }
+
+  if (!user && error) {
+    return (
+      <main className="auth-page">
+        <section className="auth-card">
+          <p role="alert">{error}</p>
+
+          <button
+            className="primary-button"
+            onClick={() => window.location.reload()}
+          >
+            Retry
+          </button>
+        </section>
+      </main>
+    );
+  }
+
+  if (!user) {
+    return <AuthForm onLogin={setUser} />;
+  }
+
   return (
-    <main>
-      <h1>PokeStorage</h1>
-      <p>{status}</p>
-    </main>
+    <>
+      <header className="navbar">
+        <div className="brand">
+          <span className="brand-icon" aria-hidden="true" />
+          PokeStorage
+        </div>
+
+        <div className="account">
+          <span>{user.email}</span>
+
+          <button className="logout-button" onClick={handleLogout}>
+            Log out
+          </button>
+        </div>
+      </header>
+
+      <main className="dashboard">
+        <h1>My Collection</h1>
+        <p>Manage your Pokémon card collection.</p>
+
+        {error && <p role="alert">{error}</p>}
+      </main>
+    </>
   );
 }
 
