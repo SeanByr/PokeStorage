@@ -1,0 +1,93 @@
+.card-search {
+  margin-top: 2rem;
+}
+
+.search-form {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.search-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+}
+
+.search-form button,
+.pagination button {
+  padding: 12px 20px;
+  background-color: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.search-form button:hover,
+.pagination button:hover {
+  background-color: #1d4ed8;
+}
+
+.search-form button:disabled,
+.pagination button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Display three cards per row */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  max-width: 750px;
+  margin: 0 auto;
+}
+
+.pokemon-card {
+  padding: 12px;
+  background-color: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.pokemon-card img {
+  display: block;
+  width: 400px;
+  max-width: 100%;
+  margin: 0 auto;
+  aspect-ratio: 63 / 88;
+  object-fit: contain;
+}
+
+.pokemon-card h3 {
+  margin: 12px 0 4px;
+  font-size: 1rem;
+  color: #111827;
+}
+
+.pokemon-card p {
+  margin: 0;
+  font-size: 0.875rem;
+  color: #6b7280;
+}
+
+.missing-image {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 63 / 88;
+  background-color: #f3f4f6;
+  color: #6b7280;
+  border-radius: 8px;
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  margin-top: 24px;
+}

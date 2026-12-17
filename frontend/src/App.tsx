@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import AuthForm from "./components/AuthForm";
+import CardSearch from "./components/CardSearch";
 import { getCurrentUser, logout } from "./api/auth";
 import type { User } from "./api/auth";
 
@@ -76,6 +77,8 @@ function App() {
         <p>Manage your Pokémon card collection.</p>
 
         {error && <p role="alert">{error}</p>}
+
+        <CardSearch />
       </main>
     </>
   );
