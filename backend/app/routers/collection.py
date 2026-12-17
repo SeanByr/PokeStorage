@@ -1,0 +1,121 @@
+import httpx
+
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
+from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.orm import Session
+
+from app.database import get_db
+from app.dependencies import get_current_user
+from app.models import Card, CollectionItem, User
+
+
+router = APIRouter(
+    prefix="/api/collection",
+    tags=["Collection"],
+)
+
+TCGDEX_URL = "https://api.tcgdex.net/v2/en/cards"
+
+
+# Validate the information submitted by the user
+class AddCardRequest(BaseModel):
+    card_id: str = Field(
+        min_length=1,
+        max_length=100,
+        pattern=r"^[a-zA-Z0-9._-]+$",
+    )
+    quantity: int = Field(default=1, ge=1, le=2147483647, strict=True)
+    psa_grade: int | None = Field(default=None, ge=1, le=10, strict=True)
+
+
+# Retrieve card details from TCGdex
+def fetch_card(card_id: str):
+    try:
+        response = httpx.get(
+            f"{TCGDEX_URL}/{card_id}",
+            timeout=10,
+        )
+
+        if response.status_code == 404:
+            raise HTTPException(
+                status_code=404,
+                detail="Card not found",
+            )
+
+        response.raise_for_status()
+        card = response.json()
+
+        if card["id"] != card_id:
+            raise HTTPException(
+                status_code=502,
+                detail="Unexpected card details",
+            )
+
+        return {
+            "id": card["id"],
+            "name": card["name"],
+            "set_name": card["set"]["name"],
+            "card_number": card["localId"],
+            "image_url": (f"{card['image']}/high.webp" if card.get("image") else None),
+        }
+
+    except (httpx.HTTPError, ValueError, KeyError, TypeError):
+        raise HTTPException(
+            status_code=503,
+            detail="Unable to retrieve card details",
+        )
+
+
+@router.post("")
+def add_card(
+    request: AddCardRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    # Only request card information if it is not already stored
+    card = db.get(Card, request.card_id)
+
+    if card is None:
+        card_details = fetch_card(request.card_id)
+
+        db.execute(
+            insert(Card)
+            .values(**card_details)
+            .on_conflict_do_nothing(index_elements=["id"])
+        )
+
+    # Add the card to the authenticated user's collection
+    statement = insert(CollectionItem).values(
+        user_id=current_user.id,
+        card_id=request.card_id,
+        quantity=request.quantity,
+        psa_grade=request.psa_grade,
+    )
+
+    # Increase the quantity if the same card and grade already exist
+    statement = statement.on_conflict_do_update(
+        constraint="unique_collection_item",
+        set_={
+            "quantity": CollectionItem.quantity + request.quantity,
+        },
+        where=CollectionItem.quantity <= 2147483647 - request.quantity,
+    ).returning(
+        CollectionItem.id,
+        CollectionItem.card_id,
+        CollectionItem.quantity,
+        CollectionItem.psa_grade,
+    )
+
+    item = db.execute(statement).mappings().one_or_none()
+
+    if item is None:
+        db.rollback()
+        raise HTTPException(
+            status_code=422,
+            detail="Quantity exceeds the maximum allowed value",
+        )
+
+    db.commit()
+
+    return dict(item)
