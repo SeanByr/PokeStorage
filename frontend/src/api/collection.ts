@@ -48,3 +48,34 @@ export async function getCollection(): Promise<CollectionCard[]> {
 
   return response.json();
 }
+
+// Information that can be changed on a collection entry
+export interface UpdateCardRequest {
+  quantity: number;
+  psa_grade: number | null;
+}
+
+// Update an existing card in the user's collection
+export async function updateCard(
+  id: number,
+  card: UpdateCardRequest,
+): Promise<CollectionItem> {
+  const response = await fetch(`/api/collection/${id}`, {
+    method: "PUT",
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(card),
+  });
+
+  if (response.status === 409) {
+    throw new Error("You already own this card with that grade.");
+  }
+
+  if (!response.ok) {
+    throw new Error("Unable to update card.");
+  }
+
+  return response.json();
+}
