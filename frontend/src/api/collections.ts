@@ -1,0 +1,29 @@
+// Information required to add a card to a collection
+export interface AddCardRequest {
+  card_id: string;
+  quantity: number;
+  psa_grade: number | null;
+}
+
+// Collection entry returned by the backend
+export interface CollectionItem extends AddCardRequest {
+  id: number;
+}
+
+// Add a card to the authenticated user's collection
+export async function addCard(card: AddCardRequest): Promise<CollectionItem> {
+  const response = await fetch("/api/collection", {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(card),
+  });
+
+  if (!response.ok) {
+    throw new Error("Unable to add card to collection");
+  }
+
+  return response.json();
+}
