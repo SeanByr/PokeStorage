@@ -13,3 +13,9 @@ class UserResponse(BaseModel):
 
     id: int
     email: EmailStr
+
+
+# Validate login requests
+class UserLogin(BaseModel):
+    email: EmailStr
+    password: str = Field(min_length=1, max_length=128)
