@@ -5,7 +5,11 @@ import AddCardForm from "./AddCardForm";
 import type { Card } from "../api/cards";
 import "./CardSearch.css";
 
-function CardSearch() {
+interface CardSearchProps {
+  onCardAdded?: () => void;
+}
+
+function CardSearch({ onCardAdded }: CardSearchProps) {
   const [name, setName] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
   const [cards, setCards] = useState<Card[]>([]);
@@ -92,7 +96,7 @@ function CardSearch() {
             <h3>{card.name}</h3>
             <p>Card Number: {card.card_number}</p>
 
-            <AddCardForm cardId={card.id} />
+            <AddCardForm cardId={card.id} onCardAdded={onCardAdded} />
           </article>
         ))}
       </div>

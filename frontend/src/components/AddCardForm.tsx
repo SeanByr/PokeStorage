@@ -4,9 +4,10 @@ import { addCard } from "../api/collection";
 
 interface AddCardFormProps {
   cardId: string;
+  onCardAdded?: () => void;
 }
 
-function AddCardForm({ cardId }: AddCardFormProps) {
+function AddCardForm({ cardId, onCardAdded }: AddCardFormProps) {
   const [quantity, setQuantity] = useState("1");
   const [grade, setGrade] = useState("");
   const [loading, setLoading] = useState(false);
@@ -34,6 +35,8 @@ function AddCardForm({ cardId }: AddCardFormProps) {
       });
 
       setMessage("Card added!");
+      // Notify the dashboard that the collection has changed
+      onCardAdded?.();
 
       // Reset the form after successfully adding a card
       setQuantity("1");

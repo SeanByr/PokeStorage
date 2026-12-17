@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 
 import AuthForm from "./components/AuthForm";
 import CardSearch from "./components/CardSearch";
+import Collection from "./components/Collection";
 import { getCurrentUser, logout } from "./api/auth";
 import type { User } from "./api/auth";
 
@@ -11,6 +12,8 @@ function App() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  // Refresh the collection when a card is added
+  const [collectionVersion, setCollectionVersion] = useState(0);
 
   // Restore an existing session when the application loads
   useEffect(() => {
@@ -36,17 +39,17 @@ function App() {
 
   if (!user && error) {
     return (
-      <main className="auth-page">
-        <section className="auth-card">
-          <p role="alert">{error}</p>
+      <main className="dashboard">
+        <h1>My Collection</h1>
+        <p>Manage your Pokémon card collection.</p>
 
-          <button
-            className="primary-button"
-            onClick={() => window.location.reload()}
-          >
-            Retry
-          </button>
-        </section>
+        {error && <p role="alert">{error}</p>}
+
+        <Collection key={collectionVersion} />
+
+        <CardSearch
+          onCardAdded={() => setCollectionVersion((version) => version + 1)}
+        />
       </main>
     );
   }
