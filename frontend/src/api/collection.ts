@@ -79,3 +79,15 @@ export async function updateCard(
 
   return response.json();
 }
+
+// Remove a card from the user's collection
+export async function deleteCard(id: number): Promise<void> {
+  const response = await fetch(`/api/collection/${id}`, {
+    method: "DELETE",
+    credentials: "include",
+  });
+
+  if (!response.ok) {
+    throw new Error("Unable to delete card.");
+  }
+}
