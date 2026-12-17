@@ -1,6 +1,6 @@
 import httpx
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
@@ -208,3 +208,30 @@ def update_card(
         "quantity": item.quantity,
         "psa_grade": item.psa_grade,
     }
+
+
+# Remove a card from the authenticated user's collection
+@router.delete("/{item_id}", status_code=204)
+def delete_card(
+    item_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    # Only allow users to delete their own collection entries
+    statement = select(CollectionItem).where(
+        CollectionItem.id == item_id,
+        CollectionItem.user_id == current_user.id,
+    )
+
+    item = db.scalar(statement)
+
+    if item is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Collection item not found",
+        )
+
+    db.delete(item)
+    db.commit()
+
+    return Response(status_code=204)
