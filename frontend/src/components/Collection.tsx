@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getCollection } from "../api/collection";
+import { getCollection, deleteCard } from "../api/collection";
 import type { CollectionCard, CollectionItem } from "../api/collection";
 import EditCardForm from "./EditCardForm";
 
@@ -8,6 +8,8 @@ function Collection() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [editingId, setEditingId] = useState<number | null>(null);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [deleteError, setDeleteError] = useState("");
 
   // Retrieve the collection when the component loads
   useEffect(() => {
@@ -50,6 +52,36 @@ function Collection() {
     setEditingId(null);
   }
 
+  // Confirm and remove a card from the collection
+  async function handleDelete(card: CollectionCard) {
+    const grade =
+      card.psa_grade === null ? "Not Graded" : `PSA ${card.psa_grade}`;
+
+    const confirmed = window.confirm(
+      `Remove all ${card.quantity} copies of ${card.name} (${grade}) from your collection?`,
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    setDeletingId(card.id);
+    setDeleteError("");
+
+    try {
+      await deleteCard(card.id);
+
+      // Remove the deleted entry from the displayed collection
+      setCards((currentCards) =>
+        currentCards.filter((item) => item.id !== card.id),
+      );
+    } catch {
+      setDeleteError("Unable to delete card.");
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
   if (loading) {
     return <p>Loading collection...</p>;
   }
@@ -64,6 +96,12 @@ function Collection() {
 
   return (
     <section className="collection">
+      {deleteError && (
+        <p className="error-message" role="alert">
+          {deleteError}
+        </p>
+      )}
+
       <div className="card-grid">
         {cards.map((card) => (
           <article className="pokemon-card" key={card.id}>
@@ -93,13 +131,23 @@ function Collection() {
                     : `PSA ${card.psa_grade}`}
                 </p>
 
-                <button
-                  className="edit-button"
-                  disabled={editingId !== null}
-                  onClick={() => setEditingId(card.id)}
-                >
-                  Edit
-                </button>
+                <div className="card-actions">
+                  <button
+                    className="edit-button"
+                    disabled={editingId !== null || deletingId !== null}
+                    onClick={() => setEditingId(card.id)}
+                  >
+                    Edit
+                  </button>
+
+                  <button
+                    className="delete-button"
+                    disabled={editingId !== null || deletingId !== null}
+                    onClick={() => handleDelete(card)}
+                  >
+                    {deletingId === card.id ? "Deleting..." : "Delete"}
+                  </button>
+                </div>
               </>
             )}
           </article>
