@@ -69,6 +69,7 @@ docker rm -f pokestorage-backend 2>/dev/null || true
 
 # Start the updated backend container
 docker run -d \
+  -e COOKIE_SECURE=false \
   --name pokestorage-backend \
   --restart unless-stopped \
   -p 127.0.0.1:8000:8000 \
