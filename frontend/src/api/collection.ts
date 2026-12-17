@@ -27,3 +27,24 @@ export async function addCard(card: AddCardRequest): Promise<CollectionItem> {
 
   return response.json();
 }
+
+// Collection entry including its associated card information
+export interface CollectionCard extends CollectionItem {
+  name: string;
+  set_name: string;
+  card_number: string;
+  image_url: string | null;
+}
+
+// Retrieve the authenticated user's collection
+export async function getCollection(): Promise<CollectionCard[]> {
+  const response = await fetch("/api/collection", {
+    credentials: "include",
+  });
+
+  if (!response.ok) {
+    throw new Error("Unable to retrieve collection");
+  }
+
+  return response.json();
+}

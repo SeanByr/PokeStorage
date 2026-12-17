@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
+from sqlalchemy import select
 
 from app.database import get_db
 from app.dependencies import get_current_user
@@ -119,3 +120,31 @@ def add_card(
     db.commit()
 
     return dict(item)
+
+
+# Retrieve all cards belonging to the authenticated user
+@router.get("")
+def get_collection(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    # Join collection entries with their stored card information
+    statement = (
+        select(
+            CollectionItem.id,
+            CollectionItem.card_id,
+            CollectionItem.quantity,
+            CollectionItem.psa_grade,
+            Card.name,
+            Card.set_name,
+            Card.card_number,
+            Card.image_url,
+        )
+        .join(Card, CollectionItem.card_id == Card.id)
+        .where(CollectionItem.user_id == current_user.id)
+        .order_by(Card.name, Card.id, CollectionItem.psa_grade)
+    )
+
+    results = db.execute(statement).mappings().all()
+
+    return [dict(item) for item in results]
