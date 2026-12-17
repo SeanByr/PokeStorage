@@ -41,7 +41,7 @@ test("displays matching Pokemon cards", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Search" }));
 
   expect(await screen.findByText("Pikachu")).toBeInTheDocument();
-  expect(searchCards).toHaveBeenCalledWith("Pikachu");
+  expect(searchCards).toHaveBeenCalledWith("Pikachu", 1);
 });
 
 test("displays a message when no cards are found", async () => {
