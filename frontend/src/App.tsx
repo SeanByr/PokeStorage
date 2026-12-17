@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 
 import AuthForm from "./components/AuthForm";
 import CardSearch from "./components/CardSearch";
+import Collection from "./components/Collection";
 import { getCurrentUser, logout } from "./api/auth";
 import type { User } from "./api/auth";
 
@@ -11,6 +12,9 @@ function App() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  // Refresh the collection when a card is added
+  const [collectionVersion, setCollectionVersion] = useState(0);
 
   // Restore an existing session when the application loads
   useEffect(() => {
@@ -36,17 +40,8 @@ function App() {
 
   if (!user && error) {
     return (
-      <main className="auth-page">
-        <section className="auth-card">
-          <p role="alert">{error}</p>
-
-          <button
-            className="primary-button"
-            onClick={() => window.location.reload()}
-          >
-            Retry
-          </button>
-        </section>
+      <main className="dashboard">
+        <p role="alert">{error}</p>
       </main>
     );
   }
@@ -78,7 +73,11 @@ function App() {
 
         {error && <p role="alert">{error}</p>}
 
-        <CardSearch />
+        <Collection key={collectionVersion} />
+
+        <CardSearch
+          onCardAdded={() => setCollectionVersion((version) => version + 1)}
+        />
       </main>
     </>
   );
