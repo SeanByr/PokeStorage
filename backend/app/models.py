@@ -4,7 +4,9 @@ from sqlalchemy import (
     Integer,
     String,
     UniqueConstraint,
+    DateTime,
 )
+from datetime import datetime
 
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -49,3 +51,14 @@ class CollectionItem(Base):
             postgresql_nulls_not_distinct=True,
         ),
     )
+
+
+# Store authenticated user sessions
+class UserSession(Base):
+    __tablename__ = "sessions"
+
+    token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
