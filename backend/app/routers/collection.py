@@ -5,6 +5,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 
 from app.database import get_db
 from app.dependencies import get_current_user
@@ -28,6 +29,12 @@ class AddCardRequest(BaseModel):
     )
     quantity: int = Field(default=1, ge=1, le=2147483647, strict=True)
     psa_grade: int | None = Field(default=None, ge=1, le=10, strict=True)
+
+
+# Validate changes to an existing collection entry
+class UpdateCardRequest(BaseModel):
+    quantity: int = Field(ge=1, le=2147483647, strict=True)
+    psa_grade: int | None = Field(ge=1, le=10, strict=True)
 
 
 # Retrieve card details from TCGdex
@@ -148,3 +155,56 @@ def get_collection(
     results = db.execute(statement).mappings().all()
 
     return [dict(item) for item in results]
+
+
+# Update the quantity and grade of an existing card
+@router.put("/{item_id}")
+def update_card(
+    item_id: int,
+    request: UpdateCardRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    # Only retrieve cards belonging to the authenticated user
+    statement = select(CollectionItem).where(
+        CollectionItem.id == item_id,
+        CollectionItem.user_id == current_user.id,
+    )
+
+    item = db.scalar(statement)
+
+    if item is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Collection item not found",
+        )
+
+    item.quantity = request.quantity
+    item.psa_grade = request.psa_grade
+
+    try:
+        db.commit()
+
+    except IntegrityError as error:
+        db.rollback()
+
+        # Prevent duplicate entries for the same card and grade
+        if (
+            getattr(getattr(error.orig, "diag", None), "constraint_name", None)
+            == "unique_collection_item"
+        ):
+            raise HTTPException(
+                status_code=409,
+                detail="You already own this card with that grade",
+            )
+
+        raise
+
+    db.refresh(item)
+
+    return {
+        "id": item.id,
+        "card_id": item.card_id,
+        "quantity": item.quantity,
+        "psa_grade": item.psa_grade,
+    }
