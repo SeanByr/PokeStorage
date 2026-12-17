@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { searchCards } from "../api/cards";
+import AddCardForm from "./AddCardForm";
 import type { Card } from "../api/cards";
 import "./CardSearch.css";
 
@@ -90,6 +91,8 @@ function CardSearch() {
 
             <h3>{card.name}</h3>
             <p>Card Number: {card.card_number}</p>
+
+            <AddCardForm cardId={card.id} />
           </article>
         ))}
       </div>
