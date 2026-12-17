@@ -12,6 +12,7 @@ function App() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
   // Refresh the collection when a card is added
   const [collectionVersion, setCollectionVersion] = useState(0);
 
@@ -40,16 +41,7 @@ function App() {
   if (!user && error) {
     return (
       <main className="dashboard">
-        <h1>My Collection</h1>
-        <p>Manage your Pokémon card collection.</p>
-
-        {error && <p role="alert">{error}</p>}
-
-        <Collection key={collectionVersion} />
-
-        <CardSearch
-          onCardAdded={() => setCollectionVersion((version) => version + 1)}
-        />
+        <p role="alert">{error}</p>
       </main>
     );
   }
@@ -81,7 +73,11 @@ function App() {
 
         {error && <p role="alert">{error}</p>}
 
-        <CardSearch />
+        <Collection key={collectionVersion} />
+
+        <CardSearch
+          onCardAdded={() => setCollectionVersion((version) => version + 1)}
+        />
       </main>
     </>
   );
