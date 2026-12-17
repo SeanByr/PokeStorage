@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { searchCards } from "../api/cards";
 import type { Card } from "../api/cards";
+import "./CardSearch.css";
 
 function CardSearch() {
   const [name, setName] = useState("");
